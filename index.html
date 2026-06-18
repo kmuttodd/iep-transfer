@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบสร้างข้อความย้ายข้อมูลนักเรียน V5</title>
+<style>
+    * { box-sizing: border-box; }
+
+    html, body {
+        margin: 0;
+        width: 100%;
+        min-height: 100%;
+        font-family: "Tahoma", "Noto Sans Thai", sans-serif;
+        background: linear-gradient(135deg, #dbeafe, #f8fafc);
+        color: #0f172a;
+    }
+
+    body {
+        padding: 12px;
+        overflow: hidden;
+    }
+
+    .app {
+        width: 100%;
+        max-width: 1180px;
+        height: calc(100vh - 24px);
+        margin: 0 auto;
+        background: rgba(255,255,255,.96);
+        border: 1px solid rgba(148, 163, 184, .25);
+        border-radius: 22px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, .12);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        overflow: hidden;
+    }
+
+    .topbar {
+        padding: 14px 18px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .title h1 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    .title p {
+        margin: 3px 0 0;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .badge {
+        white-space: nowrap;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .content {
+        min-height: 0;
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 1.05fr .95fr;
+        gap: 14px;
+    }
+
+    .panel {
+        min-height: 0;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 14px;
+        overflow: hidden;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+        height: 100%;
+        align-content: start;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+        display: block;
+        margin: 0 0 5px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #334155;
+    }
+
+    .input-wrap { position: relative; }
+
+    .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    input {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 13px;
+        font-size: 14px;
+        outline: none;
+        background: #fff;
+        transition: .18s;
+        height: 42px;
+        padding: 9px 12px;
+    }
+
+    .search-input { padding-left: 38px; }
+
+    input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .11);
+    }
+
+    .sender-box {
+        padding: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+    }
+
+    .sender-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .sender-head strong { font-size: 13px; color: #334155; }
+    .sender-head span { font-size: 12px; color: #64748b; }
+
+    .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .segmented input { display: none; }
+
+    .segmented label {
+        margin: 0;
+        height: 42px;
+        border-radius: 13px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        font-weight: 800;
+        transition: .18s;
+        user-select: none;
+    }
+
+    .segmented label:hover {
+        transform: translateY(-1px);
+        border-color: #2563eb;
+    }
+
+    #male:checked + label {
+        color: #fff;
+        border-color: #1d4ed8;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        box-shadow: 0 8px 18px rgba(37,99,235,.22);
+    }
+
+    #female:checked + label {
+        color: #fff;
+        border-color: #db2777;
+        background: linear-gradient(135deg, #ec4899, #db2777);
+        box-shadow: 0 8px 18px rgba(236,72,153,.22);
+    }
+
+    .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 9px;
+        margin-top: 2px;
+    }
+
+    button {
+        height: 42px;
+        border: none;
+        border-radius: 13px;
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 14px;
+        transition: .18s;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .gen { background: #2563eb; color: white; }
+    .copy { background: #16a34a; color: white; }
+    .clear { background: #e2e8f0; color: #334155; }
+
+    .hint {
+        margin-top: 7px;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .result-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 7px;
+    }
+
+    .result-head label { margin: 0; }
+
+    .status {
+        display: none;
+        font-size: 12px;
+        font-weight: 800;
+        color: #16a34a;
+    }
+
+    .phone-preview {
+        height: calc(100vh - 160px);
+        min-height: 330px;
+        background: #e5ddd5;
+        background-image:
+            radial-gradient(circle at 20px 20px, rgba(255,255,255,.22) 2px, transparent 3px),
+            radial-gradient(circle at 80px 70px, rgba(255,255,255,.16) 2px, transparent 3px);
+        background-size: 120px 120px;
+        border: 1px solid #d6d3d1;
+        border-radius: 18px;
+        padding: 14px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+        overflow: hidden;
+    }
+
+    .chat-bubble {
+        max-width: 96%;
+        background: #dcf8c6;
+        color: #111827;
+        border-radius: 16px 16px 4px 16px;
+        padding: 10px 12px 8px;
+        box-shadow: 0 2px 7px rgba(0,0,0,.13);
+        font-size: clamp(12px, 1.35vw, 14px);
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        position: relative;
+    }
+
+    .chat-bubble.empty {
+        background: rgba(255,255,255,.85);
+        color: #64748b;
+        border-radius: 14px;
+    }
+
+    .bubble-time {
+        display: block;
+        text-align: right;
+        color: #64748b;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    #result {
+        position: absolute;
+        left: -9999px;
+        opacity: 0;
+    }
+
+    @media (max-width: 860px) {
+        body { overflow: auto; }
+        .app {
+            height: auto;
+            min-height: calc(100vh - 24px);
+        }
+        .content { grid-template-columns: 1fr; }
+        .phone-preview {
+            height: 260px;
+            min-height: 260px;
+        }
+    }
+
+    @media (max-height: 650px) and (min-width: 861px) {
+        .topbar { padding: 10px 14px 8px; }
+        .title h1 { font-size: 19px; }
+        .title p { display: none; }
+        .content { padding: 10px; gap: 10px; }
+        .panel { padding: 10px; }
+        input, button, .segmented label { height: 36px; }
+        .phone-preview {
+            height: calc(100vh - 130px);
+            min-height: 240px;
+        }
+        .form-grid { gap: 8px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div class="topbar">
+        <div class="title">
+            <h1>ระบบสร้างข้อความย้ายข้อมูลนักเรียน</h1>
+            <p>V5: Auto Preview เป็นฟองข้อความ พร้อม Copy ได้ทันที</p>
+        </div>
+        <div class="badge">ศูนย์ฯ 77 แห่ง</div>
+    </div>
+
+    <div class="content">
+        <section class="panel">
+            <div class="form-grid">
+                <div class="full">
+                    <label for="sourceCenter">ศูนย์การศึกษาพิเศษต้นทาง</label>
+                    <div class="input-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input class="search-input" list="centerList" id="sourceCenter"
+                               placeholder="พิมพ์ค้นหา เช่น เชียงใหม่ / พิษณุโลก / เขตการศึกษา 7"
+                               oninput="generateText()">
+                        <datalist id="centerList">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 1 จังหวัดนครปฐม">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 2 จังหวัดยะลา">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 3 จังหวัดสงขลา">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 4 จังหวัดตรัง">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 5 จังหวัดสุพรรณบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 6 จังหวัดลพบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 7 จังหวัดพิษณุโลก">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 8 จังหวัดเชียงใหม่">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 9 จังหวัดขอนแก่น">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 10 จังหวัดอุบลราชธานี">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 11 จังหวัดนครราชสีมา">
+                <option value="ศูนย์การศึกษาพิเศษ เขตการศึกษา 12 จังหวัดชลบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดกรุงเทพมหานคร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดกระบี่">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดกาญจนบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดกาฬสินธุ์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดกำแพงเพชร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดจันทบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดฉะเชิงเทรา">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดชัยนาท">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดชัยภูมิ">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดชุมพร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดเชียงราย">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดตราด">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดตาก">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดนครนายก">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดนครพนม">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดนครศรีธรรมราช">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดนครสวรรค์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดนนทบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดนราธิวาส">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดน่าน">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดบึงกาฬ">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดบุรีรัมย์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดปทุมธานี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดประจวบคีรีขันธ์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดปราจีนบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดปัตตานี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดพระนครศรีอยุธยา">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดพะเยา">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดพังงา">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดพัทลุง">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดพิจิตร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดเพชรบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดเพชรบูรณ์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดแพร่">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดภูเก็ต">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดมหาสารคาม">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดมุกดาหาร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดแม่ฮ่องสอน">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดยโสธร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดร้อยเอ็ด">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดระนอง">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดระยอง">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดราชบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดลำปาง">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดลำพูน">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดเลย">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดศรีสะเกษ">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสกลนคร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสตูล">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสมุทรปราการ">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสมุทรสงคราม">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสมุทรสาคร">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสระแก้ว">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสระบุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสิงห์บุรี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสุโขทัย">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสุราษฎร์ธานี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดสุรินทร์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดหนองคาย">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดหนองบัวลำภู">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดอ่างทอง">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดอำนาจเจริญ">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดอุดรธานี">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดอุตรดิตถ์">
+                <option value="ศูนย์การศึกษาพิเศษ ประจำจังหวัดอุทัยธานี">
+                        </datalist>
+                    </div>
+                    <div class="hint">พิมพ์ชื่อจังหวัดหรือชื่อศูนย์ แล้วเลือกรายการที่ระบบแนะนำ</div>
+                </div>
+
+                <div class="full sender-box">
+                    <div class="sender-head">
+                        <strong>ผู้ส่งข้อความ</strong>
+                        <span>เปลี่ยนคำลงท้ายอัตโนมัติ</span>
+                    </div>
+                    <div class="segmented">
+                        <input type="radio" id="male" name="gender" value="ครับ" checked onchange="generateText()">
+                        <label for="male">👨‍🏫 ครูชาย / ครับ</label>
+
+                        <input type="radio" id="female" name="gender" value="ค่ะ" onchange="generateText()">
+                        <label for="female">👩‍🏫 ครูหญิง / ค่ะ</label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="studentName">ชื่อ-นามสกุลนักเรียน</label>
+                    <input id="studentName" type="text" placeholder="กรอกชื่อ-นามสกุล" oninput="generateText()">
+                </div>
+
+                <div>
+                    <label for="citizenId">เลขบัตรประชาชนนักเรียน</label>
+                    <input id="citizenId" type="text" inputmode="numeric" maxlength="13" placeholder="13 หลัก" oninput="generateText()">
+                </div>
+
+                <div class="full">
+                    <label for="targetSchool">โรงเรียนที่ต้องการให้ย้ายเข้า</label>
+                    <input id="targetSchool" type="text" placeholder="กรอกชื่อโรงเรียน" oninput="generateText()">
+                    <div class="hint">ระบบจะเว้นวรรคหน้า-หลังชื่อโรงเรียนตอน Generate ให้อัตโนมัติ</div>
+                </div>
+
+                <div class="full actions">
+                    <button class="copy" onclick="copyText()">📋 Copy</button>
+                    <button class="clear" onclick="clearForm()">🗑️ ล้างข้อมูล</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="result-head">
+                <label>Preview ข้อความจริง</label>
+                <span id="copyStatus" class="status">คัดลอกแล้ว</span>
+            </div>
+
+            <div class="phone-preview">
+                <div id="resultPreview" class="chat-bubble empty">ข้อความที่สร้างจะแสดงตรงนี้เหมือนข้อความแชตจริง</div>
+            </div>
+
+            <textarea id="result" readonly></textarea>
+        </section>
+    </div>
+</div>
+
+<script>
+function buildText() {
+    const center = document.getElementById('sourceCenter').value.trim();
+    const name = document.getElementById('studentName').value.trim();
+    const cid = document.getElementById('citizenId').value.trim();
+    const school = document.getElementById('targetSchool').value.trim();
+    const ending = document.querySelector('input[name="gender"]:checked').value;
+    const targetSchoolWithSpace = school ? ` ${school} ` : ' ';
+
+    return `ขอความอนุเคราะห์ ${center}
+ย้ายข้อมูล ${name} ${cid}
+มายัง${targetSchoolWithSpace}ศูนย์การศึกษาพิเศษ เขตการศึกษา 8 จังหวัดเชียงใหม่ ด้วย${ending}
+ขอบคุณ${ending}`;
+}
+
+function generateText() {
+    const text = buildText();
+    const hasData = [
+        document.getElementById('sourceCenter').value.trim(),
+        document.getElementById('studentName').value.trim(),
+        document.getElementById('citizenId').value.trim(),
+        document.getElementById('targetSchool').value.trim()
+    ].some(Boolean);
+
+    document.getElementById('result').value = text;
+
+    const preview = document.getElementById('resultPreview');
+    if (hasData) {
+        preview.classList.remove('empty');
+        preview.innerHTML = escapeHtml(text) + '<span class="bubble-time">พร้อมส่ง</span>';
+    } else {
+        preview.classList.add('empty');
+        preview.textContent = 'ข้อความที่สร้างจะแสดงตรงนี้เหมือนข้อความแชตจริง';
+    }
+
+    document.getElementById('copyStatus').style.display = 'none';
+}
+
+async function copyText() {
+    if (!document.getElementById('result').value.trim()) {
+        generateText();
+    }
+
+    const result = document.getElementById('result');
+
+    try {
+        await navigator.clipboard.writeText(result.value);
+        showCopyStatus();
+    } catch (err) {
+        result.focus();
+        result.select();
+        document.execCommand('copy');
+        showCopyStatus();
+    }
+}
+
+function showCopyStatus() {
+    const status = document.getElementById('copyStatus');
+    status.style.display = 'inline';
+    setTimeout(() => {
+        status.style.display = 'none';
+    }, 1800);
+}
+
+function clearForm() {
+    document.getElementById('sourceCenter').value = '';
+    document.getElementById('studentName').value = '';
+    document.getElementById('citizenId').value = '';
+    document.getElementById('targetSchool').value = '';
+    document.getElementById('result').value = '';
+    document.getElementById('male').checked = true;
+
+    const preview = document.getElementById('resultPreview');
+    preview.classList.add('empty');
+    preview.textContent = 'ข้อความที่สร้างจะแสดงตรงนี้เหมือนข้อความแชตจริง';
+    document.getElementById('copyStatus').style.display = 'none';
+}
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+</script>
+
+</body>
+</html>
